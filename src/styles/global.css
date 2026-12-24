@@ -34,10 +34,10 @@ h2 { font-size: clamp(1.7rem, 3vw, 2.5rem); }
 
 .header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 2.25rem; padding-block: 1rem; }
 .logo { font: 650 1.5rem/1.2 'Hahmlet Variable', serif; letter-spacing: -0.04em; text-decoration: none; color: var(--azalea); }
-.nav, .langs { display: flex; gap: 1.5rem; }
+.nav, .langs, .tools { display: flex; gap: 1.5rem; }
 .langs { margin-left: auto; gap: 1.1rem; font-size: 0.95rem; }
-.nav a, .langs a { text-decoration: none; padding-block: 0.6rem; }
-.nav a:hover, .langs a:hover { text-decoration: underline; }
+.nav a, .langs a, .tools a { text-decoration: none; padding-block: 0.6rem; }
+.nav a:hover, .langs a:hover, .tools a:hover { text-decoration: underline; }
 .langs a[aria-current] { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; }
 
 .hero { background: linear-gradient(100deg, #c3ded7, var(--celadon) 65%, #9cc1b8); padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 4vw, 3.5rem); }
@@ -104,7 +104,8 @@ h2 { font-size: clamp(1.7rem, 3vw, 2.5rem); }
   .routine { grid-template-columns: 1fr; }
 }
 @media (max-width: 44rem) {
-  .langs { margin: 0 auto 0 0; }
+  .langs { margin: 0 auto 0 0; gap: 0.8rem; }
+  .tools { gap: 1rem; }
   .nav { margin-left: auto; gap: 1rem; }
   .header { gap: 0 1rem; }
   .textures { grid-template-columns: 1fr; gap: 0.75rem; }

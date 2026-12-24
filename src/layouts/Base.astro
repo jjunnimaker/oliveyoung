@@ -4,6 +4,7 @@ import '@fontsource-variable/figtree';
 import '@fontsource-variable/noto-sans-jp';
 import '../styles/global.css';
 import CartLink from '../components/CartLink.astro';
+import { accountText } from '../i18n/account';
 import { localeNames, locales, path, ui, type Locale } from '../i18n/ui';
 interface Props { locale: Locale; title?: string; description?: string; to?: string }
 const { locale, title, to = '' } = Astro.props;
@@ -34,7 +35,10 @@ const description = Astro.props.description ?? t.siteDescription;
           <a href={path(l, to)} lang={l} hreflang={l} aria-current={l === locale ? 'true' : undefined} data-lang-link>{localeNames[l]}</a>
         ))}
       </nav>
-      <CartLink locale={locale} />
+      <div class="tools">
+        <a href={path(locale, 'account/')}>{accountText[locale].account}</a>
+        <CartLink locale={locale} />
+      </div>
     </header>
     <main id="main"><slot /></main>
     <footer class="footer">

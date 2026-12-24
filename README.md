@@ -20,12 +20,13 @@ npm run dev
 | 상품 이름, 가격, 설명 | `src/data/catalog.ts` |
 | 메뉴, 버튼, 안내 문구 번역 | `src/i18n/ui.ts` |
 | 장바구니 문구 번역 | `src/i18n/cart.ts` |
+| 회원 화면 문구 번역 | `src/i18n/account.ts` |
 | 색상, 글꼴, 간격 | `src/styles/global.css` |
 
 ## 진행 상황
 
 - [x] 1단계: 메인, 상품 목록, 상품 상세 화면, 3개 언어
 - [ ] 2단계: Supabase 연결
-- [ ] 3단계: 장바구니(완료), 회원가입, 주문
+- [ ] 3단계: 장바구니(완료), 구글 회원가입(화면 완료, 구글 설정 필요), 주문
 - [ ] 4단계: 테스트 결제
 - [ ] 5단계: Cloudflare 공개, 실제 결제 (공개할 때 `src/layouts/Base.astro`의 검색 노출 차단 `noindex` 제거)
