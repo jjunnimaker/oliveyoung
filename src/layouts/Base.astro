@@ -1,0 +1,48 @@
+---
+import '@fontsource-variable/hahmlet';
+import '@fontsource-variable/figtree';
+import '@fontsource-variable/noto-sans-jp';
+import '../styles/global.css';
+import { localeNames, locales, path, ui, type Locale } from '../i18n/ui';
+interface Props { locale: Locale; title?: string; description?: string; to?: string }
+const { locale, title, to = '' } = Astro.props;
+const t = ui[locale];
+const description = Astro.props.description ?? t.siteDescription;
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title ? `${title} | Seoul Dew` : `Seoul Dew | ${t.heroTitle}`}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    <p class="notice">{t.notice}</p>
+    <header class="header wrap">
+      <a class="logo" href={path(locale)}>Seoul Dew</a>
+      <nav class="nav">
+        <a href={path(locale, 'products/')}>{t.navShop}</a>
+        <a href={`${path(locale)}#routine`}>{t.navRoutine}</a>
+      </nav>
+      <nav class="langs" aria-label={t.language}>
+        {locales.map((l) => (
+          <a href={path(l, to)} lang={l} hreflang={l} aria-current={l === locale ? 'true' : undefined} data-lang-link>{localeNames[l]}</a>
+        ))}
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="footer">
+      <div class="wrap"><span class="logo">Seoul Dew</span><p>{t.siteDescription}</p></div>
+    </footer>
+    <script>
+      // Keep the chosen filters when switching language.
+      document.querySelectorAll<HTMLAnchorElement>('[data-lang-link]').forEach((a) =>
+        a.addEventListener('click', () => { a.search = location.search; }),
+      );
+    </script>
+  </body>
+</html>

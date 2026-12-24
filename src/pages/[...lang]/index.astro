@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import TextureSwatch from '../../components/TextureSwatch.astro';
+import { localePaths, path, ui, type Locale } from '../../i18n/ui';
+import { products, starterSlugs, steps, textures } from '../../data/catalog';
+export const getStaticPaths = localePaths;
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = ui[locale];
+const starters = products.filter((p) => starterSlugs.includes(p.slug));
+---
+<Base locale={locale}>
+  <section class="hero">
+    <div class="wrap">
+      <h1>{t.heroTitle}</h1>
+      <p class="hero-text">{t.heroText}</p>
+      <ul class="textures">
+        {textures.map((x) => (
+          <li>
+            <a href={`${path(locale, 'products/')}?texture=${x.id}`}>
+              <TextureSwatch id={x.id} />
+              <span class="texture-copy"><strong>{x.name[locale]}</strong><span>{x.feel[locale]}</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <h2>{t.startTitle}</h2>
+    <p class="lead">{t.startText}</p>
+    <ul class="grid">{starters.map((p) => <ProductCard product={p} locale={locale} />)}</ul>
+  </section>
+
+  <section class="section wrap routine" id="routine">
+    <div>
+      <h2>{t.routineTitle}</h2>
+      <p class="lead">{t.routineText}</p>
+    </div>
+    <ol>
+      {steps.map((s) => (
+        <li>
+          <a href={`${path(locale, 'products/')}?step=${s.id}`}>{s.name[locale]}</a>
+          <p>{s.why[locale]}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>

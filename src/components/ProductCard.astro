@@ -1,0 +1,13 @@
+---
+import ProductArt from './ProductArt.astro';
+import { path, price, type Locale } from '../i18n/ui';
+import { stepName, steps, textureName, type Product } from '../data/catalog';
+interface Props { product: Product; locale: Locale; level?: 'h2' | 'h3' }
+const { product: p, locale, level: Heading = 'h3' } = Astro.props;
+---
+<li class="card" data-step={p.step} data-texture={p.texture} data-price={p.priceUsd} data-order={steps.findIndex((s) => s.id === p.step)}>
+  <div class="card-art"><ProductArt product={p} /></div>
+  <Heading class="card-name"><a href={path(locale, `products/${p.slug}/`)}>{p.name[locale]}</a></Heading>
+  <p class="card-meta">{stepName(p.step)[locale]}, {textureName(p.texture)[locale]}</p>
+  <p class="card-price">{price(locale, p.priceUsd)}</p>
+</li>

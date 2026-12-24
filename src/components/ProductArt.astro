@@ -1,0 +1,32 @@
+---
+import type { Product } from '../data/catalog';
+interface Props { product: Product }
+const { product } = Astro.props;
+const { shape, color, slug } = product;
+const g = `side-${slug}`;
+const label = { bottle: [100, 172], dropper: [100, 186], pump: [100, 172], tube: [100, 130], jar: [100, 184], stick: [100, 205] }[shape];
+---
+<svg viewBox="0 0 200 260" aria-hidden="true" class="art">
+  <defs>
+    <linearGradient id={g} x1="0" x2="1">
+      <stop offset="0" stop-color="#000" stop-opacity=".2" /><stop offset=".18" stop-color="#fff" stop-opacity=".38" />
+      <stop offset=".34" stop-color="#fff" stop-opacity="0" /><stop offset=".72" stop-color="#000" stop-opacity="0" />
+      <stop offset="1" stop-color="#000" stop-opacity=".25" />
+    </linearGradient>
+  </defs>
+  <ellipse cx="104" cy="238" rx={shape === 'stick' ? 36 : shape === 'jar' ? 74 : 52} ry="7" fill="#16343A" opacity=".16" />
+  {[color, `url(#${g})`].map((fill, i) => {
+    const cap = i ? fill : '#F7F9F8';
+    return (
+      <g fill={fill}>
+        {shape === 'bottle' && <><path d="M78 74h44v14c18 6 26 16 26 32v106a10 10 0 0 1-10 10H62a10 10 0 0 1-10-10V120c0-16 8-26 26-32z" /><rect x="74" y="26" width="52" height="50" rx="4" fill={cap} /></>}
+        {shape === 'dropper' && <><path d="M58 128c0-10 8-16 20-18h44c12 2 20 8 20 18v98a10 10 0 0 1-10 10H68a10 10 0 0 1-10-10z" /><rect x="78" y="78" width="44" height="33" rx="3" fill={cap} /><path d="M88 78V42c0-16 24-16 24 0v36z" fill={cap} /></>}
+        {shape === 'pump' && <><rect x="56" y="88" width="88" height="148" rx="12" /><rect x="80" y="66" width="40" height="22" rx="3" fill={cap} /><path d="M95 66V48H56c-6 0-8-12 0-14h50c8 0 12 4 12 10s-4 8-13 8v14z" fill={cap} /></>}
+        {shape === 'tube' && <><path d="M50 24h100l-12 172H62z" /><rect x="64" y="196" width="72" height="40" rx="5" fill={cap} /></>}
+        {shape === 'jar' && <><path d="M32 150h136v66a20 20 0 0 1-20 20H52a20 20 0 0 1-20-20z" /><rect x="28" y="108" width="144" height="42" rx="6" fill={cap} /></>}
+        {shape === 'stick' && <><path d="M82 92c0-28 36-42 36-22v50H82z" /><rect x="80" y="112" width="40" height="42" fill={cap} /><rect x="74" y="152" width="52" height="84" rx="4" /></>}
+      </g>
+    );
+  })}
+  <path transform={`translate(${label[0]} ${label[1]})`} fill="#fff" opacity=".92" d="M0-17C5-9 11-3 11 4a11 11 0 0 1-22 0C-11-3-5-9 0-17z" />
+</svg>

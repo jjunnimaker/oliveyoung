@@ -1,0 +1,45 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ProductArt from '../../../components/ProductArt.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import TextureSwatch from '../../../components/TextureSwatch.astro';
+import { localePaths, path, price, ui, type Locale } from '../../../i18n/ui';
+import { products, stepName, textures, type Product } from '../../../data/catalog';
+export const getStaticPaths = () =>
+  localePaths().flatMap(({ params, props }) =>
+    products.map((product) => ({ params: { ...params, slug: product.slug }, props: { ...props, product } })),
+  );
+interface Props { locale: Locale; product: Product }
+const { locale, product: p } = Astro.props;
+const t = ui[locale];
+const texture = textures.find((x) => x.id === p.texture)!;
+const sameStep = products.filter((x) => x.step === p.step && x.texture !== p.texture).slice(0, 4);
+const related = sameStep.length ? sameStep : products.filter((x) => x.step !== p.step && x.texture === p.texture).slice(0, 4);
+---
+<Base locale={locale} title={p.name[locale]} description={p.summary[locale]} to={`products/${p.slug}/`}>
+  <article class="wrap detail">
+    <div class="detail-art"><ProductArt product={p} /></div>
+    <div class="detail-copy">
+      <a class="back" href={`${path(locale, 'products/')}?step=${p.step}`}>{stepName(p.step)[locale]}</a>
+      <h1>{p.name[locale]}</h1>
+      <p class="detail-price">{price(locale, p.priceUsd)}</p>
+      <p class="detail-summary">{p.summary[locale]}</p>
+      <div class="order"><strong>{t.orderSoon}</strong><p>{t.orderSoonText}</p></div>
+      <div class="feel">
+        <TextureSwatch id={p.texture} />
+        <p><strong>{texture.name[locale]}</strong><br />{texture.feel[locale]}</p>
+      </div>
+      <h2>{t.howTo}</h2>
+      <p>{p.howTo[locale]}</p>
+      <dl>
+        <div><dt>{t.ingredient}</dt><dd>{p.ingredient[locale]}</dd></div>
+        <div><dt>{t.suits}</dt><dd>{p.suits[locale]}</dd></div>
+        <div><dt>{t.size}</dt><dd>{p.size}</dd></div>
+      </dl>
+    </div>
+  </article>
+  <section class="section wrap">
+    <h2>{sameStep.length ? t.related : t.relatedFallback}</h2>
+    <ul class="grid">{related.map((x) => <ProductCard product={x} locale={locale} />)}</ul>
+  </section>
+</Base>

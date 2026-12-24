@@ -1,0 +1,74 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import { localePaths, ui, type Locale } from '../../../i18n/ui';
+import { products, steps, textures } from '../../../data/catalog';
+export const getStaticPaths = localePaths;
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = ui[locale];
+---
+<Base locale={locale} title={t.shopTitle} to="products/">
+  <div class="wrap shop">
+    <h1>{t.shopTitle}</h1>
+    <form class="filters" id="filters">
+      <label>{t.step}
+        <select name="step"><option value="">{t.all}</option>{steps.map((s) => <option value={s.id}>{s.name[locale]}</option>)}</select>
+      </label>
+      <label>{t.texture}
+        <select name="texture"><option value="">{t.all}</option>{textures.map((x) => <option value={x.id}>{x.name[locale]}</option>)}</select>
+      </label>
+      <label>{t.sort}
+        <select name="sort"><option value="">{t.sortRoutine}</option><option value="low">{t.sortLow}</option><option value="high">{t.sortHigh}</option></select>
+      </label>
+      <p id="count" role="status" data-one={t.countOne} data-many={t.countMany}>{t.countMany.replace('{n}', String(products.length))}</p>
+    </form>
+    <ul class="grid" id="grid">{products.map((p) => <ProductCard product={p} locale={locale} level="h2" />)}</ul>
+    <div class="empty" id="empty" hidden><p>{t.empty}</p><button type="button" class="button" id="reset">{t.reset}</button></div>
+  </div>
+</Base>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#filters')!;
+  const grid = document.querySelector<HTMLElement>('#grid')!;
+  const empty = document.querySelector<HTMLElement>('#empty')!;
+  const count = document.querySelector<HTMLElement>('#count')!;
+  const cards = [...grid.querySelectorAll<HTMLElement>('.card')];
+  const fields = ['step', 'texture', 'sort'] as const;
+  const field = (name: string) => form.elements.namedItem(name) as HTMLSelectElement;
+
+  function apply() {
+    const [step, texture, sort] = fields.map((f) => field(f).value);
+    let shown = 0;
+    for (const c of cards) {
+      c.hidden = !!(step && c.dataset.step !== step) || !!(texture && c.dataset.texture !== texture);
+      if (!c.hidden) shown++;
+    }
+    const key = (c: HTMLElement) =>
+      sort === 'low' ? Number(c.dataset.price) : sort === 'high' ? -Number(c.dataset.price) : Number(c.dataset.order);
+    grid.append(...[...cards].sort((a, b) => key(a) - key(b)));
+    count.textContent = shown === 1 ? count.dataset.one! : count.dataset.many!.replace('{n}', String(shown));
+    empty.hidden = shown > 0;
+  }
+  function readUrl() {
+    const q = new URLSearchParams(location.search);
+    for (const f of fields) {
+      field(f).value = q.get(f) ?? '';
+      if (field(f).selectedIndex < 0) field(f).value = '';
+    }
+    apply();
+  }
+  function writeUrl() {
+    const q = new URLSearchParams();
+    for (const f of fields) if (field(f).value) q.set(f, field(f).value);
+    history.replaceState(null, '', q.size ? `?${q}` : location.pathname);
+    apply();
+  }
+  form.addEventListener('change', writeUrl);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  document.querySelector('#reset')!.addEventListener('click', () => {
+    field('step').value = ''; field('texture').value = '';
+    writeUrl();
+    field('step').focus();
+  });
+  window.addEventListener('pageshow', readUrl);
+</script>
