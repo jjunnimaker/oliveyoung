@@ -1,0 +1,19 @@
+---
+import { cartText } from '../i18n/cart';
+import { path, type Locale } from '../i18n/ui';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+---
+<a class="cart-link" href={path(locale, 'cart/')}>{cartText[locale].cart}<span data-cart-count></span></a>
+<script>
+  import { onCart } from '../scripts/cart';
+  const count = document.querySelector<HTMLElement>('[data-cart-count]')!;
+  onCart((cart) => {
+    const n = Object.values(cart).reduce((a, b) => a + b, 0);
+    count.textContent = n ? ` (${n})` : '';
+  });
+</script>
+<style>
+  .cart-link { font-weight: 600; text-decoration: none; padding-block: 0.6rem; white-space: pre; font-variant-numeric: tabular-nums; }
+  .cart-link:hover { text-decoration: underline; }
+</style>

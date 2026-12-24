@@ -1,0 +1,32 @@
+---
+import { cartText } from '../i18n/cart';
+import { path, type Locale } from '../i18n/ui';
+interface Props { slug: string; locale: Locale }
+const { slug, locale } = Astro.props;
+const t = cartText[locale];
+---
+<div class="add" data-add={slug} data-added={t.added} data-limit={t.limit} data-not-saved={t.notSaved}>
+  <button type="button" class="button">{t.add}</button>
+  <a href={path(locale, 'cart/')} hidden>{t.view}</a>
+  <p role="status"></p>
+  <p class="add-note">{t.sample}</p>
+</div>
+<script>
+  import { MAX_QTY, onCart, readCart, setQty } from '../scripts/cart';
+  const box = document.querySelector<HTMLElement>('[data-add]')!;
+  const slug = box.dataset.add!;
+  const status = box.querySelector<HTMLElement>('[role=status]')!;
+  box.querySelector('button')!.addEventListener('click', () => {
+    const qty = readCart()[slug] ?? 0;
+    if (qty >= MAX_QTY) status.textContent = box.dataset.limit!.replace('{n}', String(MAX_QTY));
+    else if (setQty(slug, qty + 1)) status.textContent = box.dataset.added!.replace('{n}', String(qty + 1));
+    else status.textContent = box.dataset.notSaved!;
+  });
+  onCart((cart) => { box.querySelector('a')!.hidden = !cart[slug]; });
+</script>
+<style>
+  .add { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 1.5rem; }
+  .add p { width: 100%; }
+  .add [role='status']:empty { display: none; }
+  .add-note { color: var(--ink-soft); font-size: 0.95rem; }
+</style>

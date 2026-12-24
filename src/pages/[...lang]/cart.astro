@@ -1,0 +1,117 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductArt from '../../components/ProductArt.astro';
+import { cartText } from '../../i18n/cart';
+import { localePaths, path, price, type Locale } from '../../i18n/ui';
+import { products } from '../../data/catalog';
+import { MAX_QTY } from '../../scripts/cart';
+export const getStaticPaths = localePaths;
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = cartText[locale];
+const quantities = Array.from({ length: MAX_QTY }, (_, i) => i + 1);
+---
+<Base locale={locale} title={t.cart} to="cart/">
+  <div class="wrap cart" id="cart" data-locale={locale} data-removed={t.removed} data-not-saved={t.notSaved}>
+    <h1 tabindex="-1">{t.cart}</h1>
+    <p id="cart-status" role="status"></p>
+    <div id="cart-empty" hidden>
+      <p class="lead">{t.empty}</p>
+      <a class="button" href={path(locale, 'products/')}>{t.browse}</a>
+    </div>
+    <div class="cart-body" id="cart-body" hidden>
+      <ul>
+        {products.map((p) => (
+          <li data-slug={p.slug} data-price={p.priceUsd} data-name={p.name[locale]} hidden>
+            <div class="cart-art"><ProductArt product={p} /></div>
+            <div class="cart-copy">
+              <a href={path(locale, `products/${p.slug}/`)}>{p.name[locale]}</a>
+              <p>{p.size}, {price(locale, p.priceUsd)}</p>
+            </div>
+            <label>{t.quantity}
+              <select aria-label={`${t.quantity}: ${p.name[locale]}`}>{quantities.map((n) => <option>{n}</option>)}</select>
+            </label>
+            <p class="cart-line" data-line></p>
+            <button type="button" aria-label={`${t.remove}: ${p.name[locale]}`}>{t.remove}</button>
+          </li>
+        ))}
+      </ul>
+      <aside>
+        <p class="cart-total"><span>{t.subtotal}</span><strong id="cart-subtotal"></strong></p>
+        <p>{t.shipping}</p>
+        <p class="cart-soon">{t.soon}</p>
+      </aside>
+    </div>
+  </div>
+</Base>
+<script>
+  import { onCart, setQty } from '../../scripts/cart';
+  import { price, type Locale } from '../../i18n/ui';
+  const root = document.querySelector<HTMLElement>('#cart')!;
+  const locale = root.dataset.locale as Locale;
+  const status = root.querySelector<HTMLElement>('#cart-status')!;
+  const rows = [...root.querySelectorAll<HTMLElement>('[data-slug]')];
+
+  function save(slug: string, qty: number, message = '') {
+    status.textContent = setQty(slug, qty) ? message : root.dataset.notSaved!;
+  }
+  for (const row of rows) {
+    const slug = row.dataset.slug!;
+    const select = row.querySelector('select')!;
+    select.addEventListener('change', () => save(slug, Number(select.value)));
+    row.querySelector('button')!.addEventListener('click', () => {
+      save(slug, 0, root.dataset.removed!.replace('{name}', row.dataset.name!));
+      root.querySelector('h1')!.focus();
+    });
+  }
+
+  onCart((cart) => {
+    // Forget products that are no longer sold.
+    const gone = Object.keys(cart).find((slug) => !rows.some((r) => r.dataset.slug === slug));
+    if (gone && setQty(gone, 0)) return;
+
+    let subtotal = 0;
+    for (const row of rows) {
+      const qty = cart[row.dataset.slug!] ?? 0;
+      row.hidden = !qty;
+      if (!qty) continue;
+      const line = Number(row.dataset.price) * qty;
+      subtotal += line;
+      row.querySelector('select')!.value = String(qty);
+      row.querySelector('[data-line]')!.textContent = price(locale, line);
+    }
+    root.querySelector('#cart-subtotal')!.textContent = price(locale, subtotal);
+    root.querySelector<HTMLElement>('#cart-body')!.hidden = !subtotal;
+    root.querySelector<HTMLElement>('#cart-empty')!.hidden = !!subtotal;
+  });
+</script>
+<style>
+  .cart { padding-top: clamp(2rem, 4vw, 3.5rem); }
+  .cart h1 { font-size: clamp(2rem, 4.2vw, 3.25rem); outline: none; }
+  #cart-status { margin-top: 0.75rem; color: var(--ink-soft); }
+  #cart-status:empty { display: none; }
+  #cart-empty .button { margin-top: 1.5rem; }
+  .cart-body { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 2rem 4rem; align-items: start; margin-top: 2rem; }
+  .cart li { display: grid; grid-template-columns: 6rem minmax(0, 1fr) auto 7rem auto; gap: 0.5rem 1.25rem; align-items: center; margin-bottom: 1.5rem; }
+  .cart-art { background: var(--mist); padding: 0.6rem 1.1rem; }
+  .cart-copy a { font-weight: 600; text-decoration: none; }
+  .cart-copy a:hover { text-decoration: underline; }
+  .cart-copy p { color: var(--ink-soft); font-size: 0.95rem; }
+  .cart label { font-size: 0.9rem; color: var(--ink-soft); }
+  .cart select { font: 1rem var(--body); color: var(--ink); background: var(--white); border: 1px solid #7b959a; border-radius: 6px; padding: 0.5rem; margin-left: 0.4rem; }
+  .cart-line { text-align: right; font-variant-numeric: tabular-nums; }
+  .cart button { font: 0.95rem var(--body); color: var(--ink); background: none; border: 0; padding: 0.6rem 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+  aside { background: var(--mist); padding: 1.5rem; }
+  aside p { color: var(--ink-soft); font-size: 0.95rem; }
+  aside .cart-total { display: flex; justify-content: space-between; font-size: 1.15rem; color: var(--ink); margin-bottom: 0.4rem; }
+  aside .cart-soon { margin-top: 1.25rem; font-weight: 600; color: var(--azalea); }
+  @media (max-width: 64rem) { .cart-body { grid-template-columns: 1fr; } }
+  @media (max-width: 44rem) {
+    .cart li { grid-template-columns: 5rem minmax(0, 1fr) auto; }
+    .cart-art { grid-row: span 2; align-self: start; }
+    .cart-copy { grid-column: 2 / -1; }
+    .cart label { grid-column: 2; }
+    .cart-line { grid-column: 3; }
+    .cart button { grid-column: 2; justify-self: start; padding-block: 0.2rem; }
+  }
+</style>

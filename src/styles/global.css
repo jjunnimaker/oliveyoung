@@ -89,8 +89,6 @@ h2 { font-size: clamp(1.7rem, 3vw, 2.5rem); }
 .detail h2 { font-size: 1.35rem; margin: 2rem 0 0.5rem; }
 .detail-price { font-size: 1.3rem; margin-top: 0.75rem; }
 .detail-summary { font-size: 1.15rem; margin-top: 1.25rem; }
-.order { border: 2px solid var(--azalea); border-radius: 10px; padding: 0.9rem 1.1rem; margin-top: 1.5rem; }
-.order strong { color: var(--azalea); }
 .feel { display: grid; grid-template-columns: 8rem 1fr; gap: 1.25rem; align-items: center; background: var(--celadon); padding: 1rem 1.25rem; margin-top: 1.5rem; }
 .detail dl { margin-top: 2rem; }
 .detail dl div { display: grid; grid-template-columns: 10rem 1fr; gap: 1rem; padding-block: 0.4rem; }
@@ -106,7 +104,7 @@ h2 { font-size: clamp(1.7rem, 3vw, 2.5rem); }
   .routine { grid-template-columns: 1fr; }
 }
 @media (max-width: 44rem) {
-  .langs { margin-left: 0; width: 100%; }
+  .langs { margin: 0 auto 0 0; }
   .nav { margin-left: auto; gap: 1rem; }
   .header { gap: 0 1rem; }
   .textures { grid-template-columns: 1fr; gap: 0.75rem; }

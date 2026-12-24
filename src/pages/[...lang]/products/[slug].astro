@@ -1,5 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import AddToCart from '../../../components/AddToCart.astro';
 import ProductArt from '../../../components/ProductArt.astro';
 import ProductCard from '../../../components/ProductCard.astro';
 import TextureSwatch from '../../../components/TextureSwatch.astro';
@@ -24,7 +25,7 @@ const related = sameStep.length ? sameStep : products.filter((x) => x.step !== p
       <h1>{p.name[locale]}</h1>
       <p class="detail-price">{price(locale, p.priceUsd)}</p>
       <p class="detail-summary">{p.summary[locale]}</p>
-      <div class="order"><strong>{t.orderSoon}</strong><p>{t.orderSoonText}</p></div>
+      <AddToCart slug={p.slug} locale={locale} />
       <div class="feel">
         <TextureSwatch id={p.texture} />
         <p><strong>{texture.name[locale]}</strong><br />{texture.feel[locale]}</p>
